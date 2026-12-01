@@ -20,10 +20,16 @@ class Settings:
 
 
 def load_settings() -> Settings:
-    # The client secret has no default: fail fast if it is missing
-    secret = os.environ.get("OIDC_CLIENT_SECRET")
+    # The client secret has no default: fail fast if it is missing.
+    # In Docker the shared .env only has AUTHENTIK_OIDC_CLIENT_SECRET, the same
+    # value the Authentik blueprint reads, so accept it as a fallback.
+    secret = os.environ.get("OIDC_CLIENT_SECRET") or os.environ.get(
+        "AUTHENTIK_OIDC_CLIENT_SECRET"
+    )
     if not secret:
-        raise RuntimeError("OIDC_CLIENT_SECRET is not set")
+        raise RuntimeError(
+            "OIDC_CLIENT_SECRET (or AUTHENTIK_OIDC_CLIENT_SECRET) is not set"
+        )
 
     base = os.environ.get("OIDC_BASE_URL", "http://localhost:9000")
     return Settings(

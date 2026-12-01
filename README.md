@@ -88,7 +88,7 @@ The `sub` returned here is the user id that the backend uses as the owner of gro
 
 | Variable | Default | Notes |
 |---|---|---|
-| `OIDC_CLIENT_SECRET` | – (required) | Secret of the Authentik provider |
+| `OIDC_CLIENT_SECRET` | – (required) | Secret of the Authentik provider. If not set, `AUTHENTIK_OIDC_CLIENT_SECRET` is used (the name in the shared `.env` of `grocery-deploy`, also read by the Authentik blueprint) |
 | `OIDC_CLIENT_ID` | `grocery-sso` | |
 | `OIDC_BASE_URL` | `http://localhost:9000` | Base for the three URLs below |
 | `OIDC_ISSUER` | `<base>/application/o/grocery/` | Must equal the `iss` claim in tokens |
