@@ -17,6 +17,9 @@ class Settings:
     jwks_url: str
     # Where to send the user after login; if None the callback returns JSON
     frontend_url: Optional[str] = None
+    # Browser-facing Authentik logout (end-session) of the "grocery" application:
+    # closes the Authentik session, then its logout flow goes back to the frontend
+    end_session_url: str = "http://localhost:9000/application/o/grocery/end-session/"
 
 
 def load_settings() -> Settings:
@@ -47,4 +50,7 @@ def load_settings() -> Settings:
             "OIDC_JWKS_URL", f"{base}/application/o/grocery/jwks/"
         ),
         frontend_url=os.environ.get("FRONTEND_URL") or None,
+        end_session_url=os.environ.get(
+            "OIDC_END_SESSION_URL", f"{base}/application/o/grocery/end-session/"
+        ),
     )

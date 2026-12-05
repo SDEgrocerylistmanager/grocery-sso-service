@@ -79,6 +79,23 @@ def create_app(
         return RedirectResponse(f"{settings.authorize_url}?{query}", status_code=307)
 
     @app.get(
+        "/auth/logout",
+        tags=["auth"],
+        summary="Log out: redirect the browser to Authentik's logout",
+        status_code=307,
+        responses={
+            307: {
+                "description": "Redirect to Authentik's end-session endpoint: it closes "
+                "the Authentik session, so the next login asks for the credentials "
+                "again, then goes back to the frontend"
+            }
+        },
+    )
+    def logout():
+        # The frontend drops its own token first; this ends the Authentik session
+        return RedirectResponse(settings.end_session_url, status_code=307)
+
+    @app.get(
         "/auth/callback",
         tags=["auth"],
         summary="Receive the authorization code and exchange it for tokens",

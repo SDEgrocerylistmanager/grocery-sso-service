@@ -29,3 +29,18 @@ def test_oidc_client_secret_wins(monkeypatch):
 def test_fails_without_any_secret():
     with pytest.raises(RuntimeError, match="OIDC_CLIENT_SECRET"):
         load_settings()
+
+
+def test_end_session_url_defaults_to_the_grocery_application(monkeypatch):
+    monkeypatch.setenv("OIDC_CLIENT_SECRET", "s")
+    monkeypatch.delenv("OIDC_END_SESSION_URL", raising=False)
+    monkeypatch.delenv("OIDC_BASE_URL", raising=False)
+    assert load_settings().end_session_url == (
+        "http://localhost:9000/application/o/grocery/end-session/"
+    )
+
+
+def test_end_session_url_can_be_set(monkeypatch):
+    monkeypatch.setenv("OIDC_CLIENT_SECRET", "s")
+    monkeypatch.setenv("OIDC_END_SESSION_URL", "https://sso.example.com/application/o/grocery/end-session/")
+    assert load_settings().end_session_url == "https://sso.example.com/application/o/grocery/end-session/"

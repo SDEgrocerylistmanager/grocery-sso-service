@@ -29,6 +29,20 @@ paths:
           content:
             application/json:
               schema: {}
+  /auth/logout:
+    get:
+      tags:
+      - auth
+      summary: 'Log out: redirect the browser to Authentik''s logout'
+      operationId: logout_auth_logout_get
+      responses:
+        '307':
+          description: 'Redirect to Authentik''s end-session endpoint: it closes the
+            Authentik session, so the next login asks for the credentials again, then
+            goes back to the frontend'
+          content:
+            application/json:
+              schema: {}
   /auth/callback:
     get:
       tags:

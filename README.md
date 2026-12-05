@@ -53,6 +53,14 @@ Why each piece is there:
 - **URL fragment**: the part after `#` is not sent to servers and does not end up in logs.
   If `FRONTEND_URL` is not set, the callback returns the tokens as JSON instead.
 
+### Logout
+
+`GET /auth/logout` redirects the browser to Authentik's end-session endpoint of the
+`grocery` application (`OIDC_END_SESSION_URL`). The frontend drops its own token first.
+Authentik then runs the logout flow of the provider (`grocery-logout`, from the blueprint in
+`grocery-deploy`): it closes the Authentik session, so the next login asks for the credentials
+again and another user can log in, and goes back to the frontend.
+
 ### Token validation flow
 
 Other services (for example the orchestrator) call `GET /auth/verify` with the user's
@@ -96,6 +104,7 @@ The `sub` returned here is the user id that the backend uses as the owner of gro
 | `OIDC_TOKEN_URL` | `<base>/application/o/token/` | Called by the **service** |
 | `OIDC_JWKS_URL` | `<base>/application/o/grocery/jwks/` | Called by the **service** |
 | `OIDC_REDIRECT_URI` | `http://localhost:8002/auth/callback` | Must match the Authentik provider |
+| `OIDC_END_SESSION_URL` | `<base>/application/o/grocery/end-session/` | Authentik logout, opened by the **browser** (`/auth/logout`) |
 | `FRONTEND_URL` | – (optional) | If set, `/auth/callback` redirects here with the tokens in the URL fragment (`#access_token=...`); if not set it returns them as JSON |
 
 Inside Docker Compose the service reaches Authentik as `authentik-server`, while the
