@@ -1,3 +1,5 @@
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE.md)
+
 # grocery-sso-service
 
 Process-centric service for the Grocery List Manager. It runs the OAuth 2.0 / OIDC
@@ -10,10 +12,12 @@ login flow against Authentik and validates the JWTs used by the other services.
 | GET | `/auth/login` | Redirects the browser to Authentik (state + PKCE) |
 | GET | `/auth/callback` | Receives the code, exchanges it for tokens, checks the `id_token` |
 | GET | `/auth/verify` | Validates `Authorization: Bearer <JWT>`, returns `sub`, username, email, `exp` |
+| GET | `/auth/logout` | Redirects the browser to Authentik's logout (`OIDC_END_SESSION_URL`) |
 | GET | `/health` | Liveness probe |
 
 The full API is in [openapi.yaml](openapi.yaml) (regenerate it with
-`python scripts/export_openapi.py`; a test fails if it is out of date).
+`python scripts/export_openapi.py`; a test fails if it is out of date). The running service
+serves it as Swagger UI at `/docs`.
 
 ## How it works
 
@@ -108,8 +112,11 @@ The `sub` returned here is the user id that the backend uses as the owner of gro
 | `FRONTEND_URL` | – (optional) | If set, `/auth/callback` redirects here with the tokens in the URL fragment (`#access_token=...`); if not set it returns them as JSON |
 
 Inside Docker Compose the service reaches Authentik as `authentik-server`, while the
-browser (and the `iss` claim) use `localhost`. So set the token and JWKS URLs to
-`http://authentik-server:9000/...` and keep issuer and authorize URL on `localhost:9000`.
+browser uses `localhost`. So the token and JWKS URLs use `http://authentik-server:9000/...`,
+and the authorize and end-session URLs stay on `localhost:9000`. Authentik puts in the `iss`
+claim the host it was called with, and the token is requested by this service, so
+`OIDC_ISSUER` is `http://authentik-server:9000/application/o/grocery/` too (see the
+`.env.example` of `grocery-deploy`).
 
 ## Run locally
 
@@ -124,3 +131,23 @@ OIDC_CLIENT_SECRET=... uvicorn app.main:create_app --factory --port 8002
 
 CI runs the tests and, on `main`, publishes
 `ghcr.io/sdegrocerylistmanager/grocery-sso-service:latest`.
+
+## Authors
+- Palmieri Filippo @FilizZPalm
+- Radice Lorenzo @radix54
+
+## License
+Copyright (C) 2026  Palmieri Filippo, Radice Lorenzo
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
