@@ -44,7 +44,7 @@ sequenceDiagram
     A-->>S: access_token + id_token (signed JWTs)
     Note over S: check the id_token signature with Authentik public keys
     S-->>U: 302 redirect to the frontend, tokens in the URL fragment
-    U->>F: frontend reads the tokens and keeps them in memory
+    U->>F: frontend reads the access token and keeps it in sessionStorage
 ```
 
 Why each piece is there:
@@ -102,7 +102,7 @@ The `sub` returned here is the user id that the backend uses as the owner of gro
 |---|---|---|
 | `OIDC_CLIENT_SECRET` | – (required) | Secret of the Authentik provider. If not set, `AUTHENTIK_OIDC_CLIENT_SECRET` is used (the name in the shared `.env` of `grocery-deploy`, also read by the Authentik blueprint) |
 | `OIDC_CLIENT_ID` | `grocery-sso` | |
-| `OIDC_BASE_URL` | `http://localhost:9000` | Base for the three URLs below |
+| `OIDC_BASE_URL` | `http://localhost:9000` | Base for the Authentik URLs below |
 | `OIDC_ISSUER` | `<base>/application/o/grocery/` | Must equal the `iss` claim in tokens |
 | `OIDC_AUTHORIZE_URL` | `<base>/application/o/authorize/` | Opened by the **browser** |
 | `OIDC_TOKEN_URL` | `<base>/application/o/token/` | Called by the **service** |
@@ -111,12 +111,17 @@ The `sub` returned here is the user id that the backend uses as the owner of gro
 | `OIDC_END_SESSION_URL` | `<base>/application/o/grocery/end-session/` | Authentik logout, opened by the **browser** (`/auth/logout`) |
 | `FRONTEND_URL` | – (optional) | If set, `/auth/callback` redirects here with the tokens in the URL fragment (`#access_token=...`); if not set it returns them as JSON |
 
-Inside Docker Compose the service reaches Authentik as `authentik-server`, while the
-browser uses `localhost`. So the token and JWKS URLs use `http://authentik-server:9000/...`,
-and the authorize and end-session URLs stay on `localhost:9000`. Authentik puts in the `iss`
-claim the host it was called with, and the token is requested by this service, so
-`OIDC_ISSUER` is `http://authentik-server:9000/application/o/grocery/` too (see the
-`.env.example` of `grocery-deploy`).
+The defaults are for running the service alone, with Authentik on `localhost:9000`. In the full
+stack (`grocery-deploy`) the browser goes through the HTTPS reverse proxy, while this service
+reaches Authentik inside the Docker network, and Authentik is served under `/auth/`. So the
+authorize and end-session URLs start with `https://grolim-server/auth/`, and the token and JWKS
+URLs with `http://authentik-server:9000/auth/`. Authentik puts in the `iss` claim the host it was
+called with, and the token is requested by this service, so `OIDC_ISSUER` is
+`http://authentik-server:9000/auth/application/o/grocery/` (see the `.env.example` of
+`grocery-deploy`). The redirect URI is `https://grolim-server/sso/auth/callback`.
+
+The proxy serves this service under `/sso/`: `grocery-deploy` sets `UVICORN_ROOT_PATH=/sso`, so
+that the Swagger UI at `/sso/docs` finds its OpenAPI document.
 
 ## Run locally
 
