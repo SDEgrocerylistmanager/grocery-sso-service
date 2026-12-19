@@ -96,6 +96,24 @@ def create_app(
         return RedirectResponse(settings.end_session_url, status_code=307)
 
     @app.get(
+        "/auth/delete-account",
+        tags=["auth"],
+        summary="Delete the Authentik account: redirect the browser to Authentik",
+        status_code=307,
+        responses={
+            307: {
+                "description": "Redirect to Authentik's account deletion flow: it asks the "
+                "user to confirm, deletes the Authentik account, then goes back to the "
+                "frontend. The app data is deleted before, by the orchestrator "
+                "(DELETE /api/v1/me)"
+            }
+        },
+    )
+    def delete_account():
+        # Deleting the account needs a click on Authentik's page: a link alone cannot do it
+        return RedirectResponse(settings.delete_account_url, status_code=307)
+
+    @app.get(
         "/auth/callback",
         tags=["auth"],
         summary="Receive the authorization code and exchange it for tokens",

@@ -159,3 +159,9 @@ def test_logout_redirects_to_authentik_end_session(client, settings):
     response = client.get("/auth/logout", follow_redirects=False)
     assert response.status_code == 307
     assert response.headers["location"] == settings.end_session_url
+
+
+def test_delete_account_redirects_to_authentik_deletion_flow(client, settings):
+    response = client.get("/auth/delete-account", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == settings.delete_account_url

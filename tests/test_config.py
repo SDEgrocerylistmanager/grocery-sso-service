@@ -40,6 +40,21 @@ def test_end_session_url_defaults_to_the_grocery_application(monkeypatch):
     )
 
 
+def test_delete_account_url_defaults_to_the_grocery_unenrollment_flow(monkeypatch):
+    monkeypatch.setenv("OIDC_CLIENT_SECRET", "s")
+    monkeypatch.delenv("OIDC_DELETE_ACCOUNT_URL", raising=False)
+    monkeypatch.setenv("OIDC_BASE_URL", "https://example.com/auth")
+    assert load_settings().delete_account_url == (
+        "https://example.com/auth/if/flow/grocery-unenrollment/"
+    )
+
+
+def test_delete_account_url_can_be_set(monkeypatch):
+    monkeypatch.setenv("OIDC_CLIENT_SECRET", "s")
+    monkeypatch.setenv("OIDC_DELETE_ACCOUNT_URL", "https://sso.example.com/if/flow/bye/")
+    assert load_settings().delete_account_url == "https://sso.example.com/if/flow/bye/"
+
+
 def test_end_session_url_can_be_set(monkeypatch):
     monkeypatch.setenv("OIDC_CLIENT_SECRET", "s")
     monkeypatch.setenv("OIDC_END_SESSION_URL", "https://sso.example.com/application/o/grocery/end-session/")

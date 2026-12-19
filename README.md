@@ -13,6 +13,7 @@ login flow against Authentik and validates the JWTs used by the other services.
 | GET | `/auth/callback` | Receives the code, exchanges it for tokens, checks the `id_token` |
 | GET | `/auth/verify` | Validates `Authorization: Bearer <JWT>`, returns `sub`, username, email, `exp` |
 | GET | `/auth/logout` | Redirects the browser to Authentik's logout (`OIDC_END_SESSION_URL`) |
+| GET | `/auth/delete-account` | Redirects the browser to Authentik's account deletion flow (`OIDC_DELETE_ACCOUNT_URL`) |
 | GET | `/health` | Liveness probe |
 
 The full API is in [openapi.yaml](openapi.yaml) (regenerate it with
@@ -65,6 +66,15 @@ Authentik then runs the logout flow of the provider (`grocery-logout`, from the 
 `grocery-deploy`): it closes the Authentik session, so the next login asks for the credentials
 again and another user can log in, and goes back to the frontend.
 
+### Account deletion
+
+The frontend first deletes the app data (orchestrator `DELETE /api/v1/me`), drops its token,
+then opens `GET /auth/delete-account`. It redirects the browser to the `grocery-unenrollment`
+flow of Authentik (`OIDC_DELETE_ACCOUNT_URL`, blueprint in `grocery-deploy`): Authentik asks the
+user to confirm, deletes the Authentik account and goes back to the frontend. The confirmation
+is on Authentik's page on purpose: the flow is reached by a plain link, so without it any site
+could delete the account of a logged-in user just by linking to it.
+
 ### Token validation flow
 
 Other services (for example the orchestrator) call `GET /auth/verify` with the user's
@@ -109,6 +119,7 @@ The `sub` returned here is the user id that the backend uses as the owner of gro
 | `OIDC_JWKS_URL` | `<base>/application/o/grocery/jwks/` | Called by the **service** |
 | `OIDC_REDIRECT_URI` | `http://localhost:8002/auth/callback` | Must match the Authentik provider |
 | `OIDC_END_SESSION_URL` | `<base>/application/o/grocery/end-session/` | Authentik logout, opened by the **browser** (`/auth/logout`) |
+| `OIDC_DELETE_ACCOUNT_URL` | `<base>/if/flow/grocery-unenrollment/` | Authentik account deletion, opened by the **browser** (`/auth/delete-account`) |
 | `FRONTEND_URL` | – (optional) | If set, `/auth/callback` redirects here with the tokens in the URL fragment (`#access_token=...`); if not set it returns them as JSON |
 
 The defaults are for running the service alone, with Authentik on `localhost:9000`. In the full

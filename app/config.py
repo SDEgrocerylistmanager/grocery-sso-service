@@ -20,6 +20,9 @@ class Settings:
     # Browser-facing Authentik logout (end-session) of the "grocery" application:
     # closes the Authentik session, then its logout flow goes back to the frontend
     end_session_url: str = "http://localhost:9000/application/o/grocery/end-session/"
+    # Browser-facing Authentik flow that deletes the user's Authentik account (the
+    # grocery-unenrollment blueprint): it asks for confirmation, then goes back to the frontend
+    delete_account_url: str = "http://localhost:9000/if/flow/grocery-unenrollment/"
 
 
 def load_settings() -> Settings:
@@ -52,5 +55,8 @@ def load_settings() -> Settings:
         frontend_url=os.environ.get("FRONTEND_URL") or None,
         end_session_url=os.environ.get(
             "OIDC_END_SESSION_URL", f"{base}/application/o/grocery/end-session/"
+        ),
+        delete_account_url=os.environ.get(
+            "OIDC_DELETE_ACCOUNT_URL", f"{base}/if/flow/grocery-unenrollment/"
         ),
     )

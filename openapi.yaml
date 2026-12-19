@@ -43,6 +43,21 @@ paths:
           content:
             application/json:
               schema: {}
+  /auth/delete-account:
+    get:
+      tags:
+      - auth
+      summary: 'Delete the Authentik account: redirect the browser to Authentik'
+      operationId: delete_account_auth_delete_account_get
+      responses:
+        '307':
+          description: 'Redirect to Authentik''s account deletion flow: it asks the
+            user to confirm, deletes the Authentik account, then goes back to the
+            frontend. The app data is deleted before, by the orchestrator (DELETE
+            /api/v1/me)'
+          content:
+            application/json:
+              schema: {}
   /auth/callback:
     get:
       tags:
