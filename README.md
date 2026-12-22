@@ -2,7 +2,7 @@
 
 # grocery-sso-service
 
-Process-centric service for the Grocery List Manager. It runs the OAuth 2.0 / OIDC
+Process-centric service for GroLiM. It runs the OAuth 2.0 / OIDC
 login flow against Authentik and validates the JWTs used by the other services.
 
 ## Endpoints
