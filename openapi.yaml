@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Grocery SSO Service
+  title: GroLiM SSO Service
   description: Process-centric service handling the OAuth 2.0 / OIDC login flow with
     Authentik and JWT validation.
   version: 1.0.0

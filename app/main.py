@@ -38,7 +38,7 @@ def create_app(
     states = StateStore()
 
     app = FastAPI(
-        title="Grocery SSO Service",
+        title="GroLiM SSO Service",
         version="1.0.0",
         description="Process-centric service handling the OAuth 2.0 / OIDC "
         "login flow with Authentik and JWT validation.",
